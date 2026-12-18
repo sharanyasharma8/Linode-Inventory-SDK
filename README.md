@@ -63,7 +63,7 @@ func main() {
     }
 
     for _, instance := range instances {
-        fmt.Printf("%d %s %s %s\\n", instance.ID, instance.Label, instance.Region, instance.Status)
+        fmt.Printf("%d %s %s %s\n", instance.ID, instance.Label, instance.Region, instance.Status)
     }
 }
 ```
@@ -116,7 +116,7 @@ if err != nil {
     log.Fatal(err)
 }
 
-fmt.Printf("Returned %d instances across %d pages\\n", page.Results, page.Pages)
+fmt.Printf("Returned %d instances across %d pages\n", page.Results, page.Pages)
 ```
 
 Use `ListAllInstances` when the caller needs all matching instances rather than one page. It follows the page count returned by the API and preserves the supplied page size and filter.
@@ -156,14 +156,25 @@ The client will not wait longer than 30 seconds for a single retry. If the reque
 
 HTTP failures are returned as `*APIError`. The error contains the HTTP status code and any structured field and reason details returned by the API.
 
-Use `errors.As` to inspect the API error:
+Use `errors.As` to inspect the API error. This example is a standalone helper:
 
 ```go
-var apiErr *linode.APIError
-if errors.As(err, &apiErr) {
-    fmt.Println("HTTP status:", apiErr.StatusCode)
-    for _, reason := range apiErr.Errors {
-        fmt.Println(reason.Field, reason.Reason)
+package main
+
+import (
+    "errors"
+    "fmt"
+
+    linode "github.com/sharanyasharma8/Linode-Inventory-SDK"
+)
+
+func printAPIError(err error) {
+    var apiErr *linode.APIError
+    if errors.As(err, &apiErr) {
+        fmt.Println("HTTP status:", apiErr.StatusCode)
+        for _, reason := range apiErr.Errors {
+            fmt.Println(reason.Field, reason.Reason)
+        }
     }
 }
 ```
